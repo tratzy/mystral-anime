@@ -1,0 +1,44 @@
+name: Validasi
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Periksa struktur file
+        run: |
+          for f in index.html config.js README.md js/app.js js/api.js js/adapter.js js/router.js js/storage.js css/main.css assets/images/poster-fallback.svg; do
+            test -f "$f" || { echo "File hilang: $f"; exit 1; }
+          done
+      - name: Periksa sintaks JavaScript (ES module)
+        run: |
+          find config.js js -name '*.js' -print0 | while IFS= read -r -d '' f; do
+            node --input-type=module --check < "$f" || { echo "Sintaks error: $f"; exit 1; }
+          done
+      - name: Periksa import dan referensi index.html
+        run: |
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+            const missing = [];
+            for (const f of ["config.js", ...walk("js")]) {
+              for (const m of fs.readFileSync(f, "utf8").matchAll(/(?:from |import\()\x27(\.[^\x27]+)\x27/g)) {
+                const p = path.join(path.dirname(f), m[1]);
+                if (!fs.existsSync(p)) missing.push(f + " -> " + p);
+              }
+            }
+            for (const m of fs.readFileSync("index.html", "utf8").matchAll(/(?:src|href)="((?:css|js|assets)\/[^"]+)"/g)) {
+              if (!fs.existsSync(m[1])) missing.push("index.html -> " + m[1]);
+            }
+            if (missing.length) { console.error(missing.join("\n")); process.exit(1); }
+          '
