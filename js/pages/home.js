@@ -1,9 +1,8 @@
 import { getHome, getCompleted, getLatest, getAnimeDetail } from '../api.js';
 import { history, bookmarks } from '../storage.js';
-import { h, esc, reveal, titleFromSlug } from '../utils.js';
+import { h, esc, reveal, titleFromSlug, isEpisodeSlug } from '../utils.js';
 import { animeCard, posterImg, section, itemHref } from '../components/anime-card.js';
 import { skeletonRow, errorState } from '../components/skeleton.js';
-import { isEpisodeSlug } from '../adapter.js';
 
 const MATCH = {
   featured: /banner|slider|featured|spotlight|hero/i,

@@ -1,29 +1,18 @@
 # Mystral Anime
 
-Web katalog dan pemutar donghua: HTML, CSS, dan JavaScript murni (ES modules). Tanpa backend, framework, build step, atau database. Sumber data: Wajik Anime API (provider Otakudesu).
+Web katalog dan pemutar donghua: HTML, CSS, dan JavaScript murni (ES modules). Tanpa backend, framework, build step, atau database. Sumber data belum dipasang: halaman katalog menampilkan keadaan kosong.
 
 ## Mulai
 
-1. Jalankan Wajik API secara lokal (Node.js 20 atau 22+): `npm install`, lalu `npm run dev` dari folder Wajik API. Default-nya berjalan di `http://localhost:3001`.
-2. Mystral memakai `http://localhost:3001/otakudesu` secara default; ubah `BASE_URL` di `config.js` bila API berada di host lain. Jika situs dibuka dari perangkat berbeda, gunakan alamat LAN komputer server (mis. `http://192.168.x.x:3001/otakudesu`), bukan `localhost`.
-3. Jalankan Mystral lewat server statis. Membuka `index.html` langsung (`file://`) tidak bisa karena ES modules. Contoh: ekstensi **Live Server** di VS Code, atau `npx serve .`.
+Jalankan lewat server statis. Membuka `index.html` langsung (`file://`) tidak bisa karena ES modules. Contoh: ekstensi **Live Server** di VS Code, atau `npx serve .`.
 
-## Penting sebelum dipublikasikan
-
-- **Izin konten.** Wajik API menyebut sumbernya tidak resmi; pastikan sendiri bahwa penggunaan sumber konten dan stream sesuai aturan yang berlaku. Pastikan sendiri sebelum situs dibuka untuk umum. Project ini tidak melewati DRM, autentikasi, atau pembatasan akses.
-- **CORS.** Situs hanya bisa mengambil data bila server API mengizinkan origin situs Anda. JavaScript tidak bisa melewatinya.
-
-## Integrasi Wajik API
-
-Klien Mystral menggunakan respons JSON Wajik Otakudesu dan menormalisasikannya di `js/adapter.js`. API berjalan terpisah dari situs Mystral; endpoint lokal default adalah `http://localhost:3001/otakudesu`. Situs dan API harus sama-sama dapat dijangkau browser.
-
-Wajik tidak menyediakan endpoint popularitas; tab lama “Populer” disesuaikan menjadi “Tamat” agar mencerminkan `/completed`. Endpoint Wajik yang digunakan: `/home`, `/ongoing`, `/completed`, `/anime`, `/genre`, `/genre/:genreId`, `/search`, `/schedule`, `/anime/:animeId`, `/episode/:episodeId`, dan `/server/:serverId`. Adaptasi respons untuk semua endpoint tersebut berada di `js/adapter.js`. API Wajik harus tetap berjalan di port yang dikonfigurasi saat Mystral dipakai.
+Untuk menampilkan data, isi fungsi di `js/api.js`.
 
 ## Batasan player
 
 - URL `.mp4/.webm/.ogg` diputar dengan `<video>` (progres detik tersimpan, auto next aktif). `.m3u8` hanya di browser dengan HLS bawaan (mis. Safari).
 - URL lain dimuat di `<iframe>` ber-sandbox. Browser tidak mengizinkan membaca progres iframe lintas domain, sehingga hanya episode terakhir yang dicatat.
-- Jika player menolak sandbox, ubah `IFRAME_SANDBOX` di `config.js`.
+- Jika player menolak sandbox, ubah `IFRAME_SANDBOX` di `js/pages/watch.js`.
 
 ## Liquid Glass
 
@@ -45,9 +34,9 @@ Workflow `.github/workflows/validate.yml` memeriksa struktur file, sintaks, dan 
 ## Struktur
 
 ```
-index.html  config.js  netlify.toml  vercel.json
+index.html  netlify.toml  vercel.json
 css/   variables, main, components, navigation, pages, responsive
-js/    app, router, api, adapter, storage, utils
+js/    app, router, api, storage, utils
 js/components/  navbar, anime-card, paged-grid, skeleton, toast
 js/pages/       home, explore (katalog/terbaru/populer/genre), search,
                 schedule, detail, watch, library

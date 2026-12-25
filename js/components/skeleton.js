@@ -7,15 +7,8 @@ export const skeletonRow = () => `<div class="rail">${skeletonCards(7)}</div>`;
 
 const MESSAGES = {
   offline: ['Koneksi internet terputus', 'Periksa jaringan Anda lalu coba lagi.'],
-  cors: ['API tidak dapat diakses', 'Server tidak terjangkau atau memblokir request dari situs ini (CORS). Hanya pemilik API yang bisa mengizinkan origin situs ini; JavaScript tidak bisa melewatinya.'],
-  timeout: ['API terlalu lama merespons', 'Server tidak menjawab tepat waktu.'],
-  limit: ['Batas request tercapai', 'Tunggu sebentar sebelum mencoba lagi.'],
-  notfound: ['Data tidak ditemukan', 'Konten ini tidak tersedia di API.'],
-  http: ['Server API bermasalah', 'API mengembalikan error.'],
-  json: ['Response tidak valid', 'API tidak mengirim JSON yang bisa dibaca.'],
-  api: ['Permintaan ditolak API', 'API melaporkan kegagalan.'],
-  episode: ['Episode tidak tersedia', 'Detail episode ini tidak diberikan oleh API.'],
-  stream: ['Server streaming gagal', 'API tidak memberikan URL video yang bisa diputar. Coba server lain atau muat ulang.'],
+  nosource: ['Belum ada sumber data', 'Katalog belum terhubung ke sumber data apa pun.'],
+  stream: ['Server streaming gagal', 'Video tidak bisa diputar. Coba server lain atau muat ulang.'],
   unknown: ['Terjadi kesalahan', 'Halaman ini gagal ditampilkan.'],
 };
 
@@ -35,5 +28,5 @@ export function errorState(err, retry) {
   const type = err?.name === 'ApiError' ? err.type : 'unknown';
   const [title, body] = MESSAGES[type] || MESSAGES.unknown;
   const extra = err?.detail ? ` (${String(err.detail).slice(0, 140)})` : '';
-  return stateBox(title, body + extra, retry && { label: 'Coba lagi', run: retry });
+  return stateBox(title, body + extra, retry && type !== 'nosource' && { label: 'Coba lagi', run: retry });
 }

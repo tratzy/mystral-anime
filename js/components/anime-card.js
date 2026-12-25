@@ -1,6 +1,5 @@
-import { esc, h } from '../utils.js';
+import { esc, h, isEpisodeSlug } from '../utils.js';
 import { getImage } from '../api.js';
-import { isEpisodeSlug } from '../adapter.js';
 
 export function posterImg(url, title, eager = false) {
   const src = getImage(url) || 'assets/images/poster-fallback.svg';
