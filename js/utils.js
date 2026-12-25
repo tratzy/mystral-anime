@@ -58,3 +58,5 @@ export function confirmDialog(message, okLabel = 'Hapus') {
     d.showModal();
   });
 }
+
+export const isEpisodeSlug = (slug) => /-(episode|ep)-\d+/i.test(String(slug || ''));

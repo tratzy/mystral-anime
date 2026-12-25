@@ -19,7 +19,7 @@ export default async function schedule(root, ctx) {
     const draw = (items) => { grid.innerHTML = items.map((i) => animeCard(i)).join(''); };
     if (!days.length) {
       if (flat.length) draw(flat);
-      else grid.replaceWith(stateBox('Jadwal kosong', 'API belum memberikan jadwal.'));
+      else grid.replaceWith(stateBox('Jadwal kosong', 'Jadwal belum tersedia.'));
       return;
     }
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();

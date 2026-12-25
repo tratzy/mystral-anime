@@ -1,9 +1,8 @@
 import { getHome, getCompleted, getLatest, getAnimeDetail } from '../api.js';
 import { history, bookmarks } from '../storage.js';
-import { h, esc, reveal, titleFromSlug } from '../utils.js';
+import { h, esc, reveal, titleFromSlug, isEpisodeSlug } from '../utils.js';
 import { animeCard, posterImg, section, itemHref } from '../components/anime-card.js';
 import { skeletonRow, errorState } from '../components/skeleton.js';
-import { isEpisodeSlug } from '../adapter.js';
 
 const MATCH = {
   featured: /banner|slider|featured|spotlight|hero/i,
@@ -58,7 +57,7 @@ export default async function home(root, { signal }) {
 
   put('trending', 'Trending Donghua', trending);
   put('completed', 'Donghua Tamat', completed, '#/explore?tab=completed');
-  put('latest', 'Episode Terbaru', latest, '#/explore?tab=latest');
+  put('latest', 'Anime Terbaru', latest, '#/explore?tab=latest');
   put('recommended', 'Rekomendasi Untukmu', recommended);
   put('recent', 'Baru Ditambahkan', recent);
 

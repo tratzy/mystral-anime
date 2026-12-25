@@ -1,12 +1,12 @@
 /** Halaman tonton. <video> untuk file langsung, <iframe> untuk halaman embed. */
 import { getEpisode, getEmbed, getAnimeDetail } from '../api.js';
-import { CONFIG } from '../../config.js';
 import { history } from '../storage.js';
 import { esc, h, formatTime } from '../utils.js';
 import { errorState, stateBox } from '../components/skeleton.js';
 import { navigate } from '../router.js';
 import { toast } from '../components/toast.js';
 
+const IFRAME_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-presentation';
 const VIDEO_FILE = /\.(mp4|webm|ogv|ogg|m3u8)(\?|#|$)/i;
 
 export default async function watch(root, ctx) {
@@ -143,7 +143,7 @@ export default async function watch(root, ctx) {
     } else {
       const frame = document.createElement('iframe');
       frame.title = ep.title;
-      if (CONFIG.IFRAME_SANDBOX) frame.setAttribute('sandbox', CONFIG.IFRAME_SANDBOX);
+      frame.setAttribute('sandbox', IFRAME_SANDBOX);
       frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
       frame.allowFullscreen = true;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';

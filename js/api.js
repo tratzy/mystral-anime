@@ -1,78 +1,74 @@
-/** Wajik Otakudesu API client. */
-import { CONFIG } from '../config.js';
-import * as adapt from './adapter.js';
+/** Klien katalog untuk anime1v-api (https://github.com/FxxMorgan/anime1v-api), provider AnimeAV1. */
+
+// Alamat API. Path relatif berarti API harus dilayani di origin yang sama dengan situs.
+const API_BASE = '/api/v1/anime';
+const SOURCE = 'https://animeav1.com/media/';
+const TIMEOUT_MS = 20000;
+
+// anime1v-api tidak punya endpoint daftar genre.
+const GENRES = [['accion', 'Aksi'], ['aventura', 'Petualangan'], ['comedia', 'Komedi'], ['drama', 'Drama'],
+  ['fantasia', 'Fantasi'], ['romance', 'Romantis'], ['artes-marciales', 'Bela Diri']];
+
 export class ApiError extends Error {
   constructor(type, detail = '') { super(detail || type); this.name = 'ApiError'; this.type = type; this.detail = detail; }
 }
-const cache = new Map();
-const PREFIX = 'mystral.cache:';
-function fromCache(key) {
-  let hit = cache.get(key);
-  if (!hit) { try { hit = JSON.parse(sessionStorage.getItem(PREFIX + key)); } catch {} }
-  return hit && hit.expires > Date.now() ? hit.data : null;
-}
-function toCache(key, data, ttl) {
-  const entry = { data, expires: Date.now() + ttl }; cache.set(key, entry);
-  try { sessionStorage.setItem(PREFIX + key, JSON.stringify(entry)); } catch {}
-}
-async function request(path, params = {}, { signal, ttl = 0 } = {}) {
-  const key = `${path}?${new URLSearchParams(params)}`;
-  if (ttl) { const hit = fromCache(key); if (hit) return hit; }
+
+async function request(path, params, signal) {
   if (!navigator.onLine) throw new ApiError('offline');
-  const url = new URL(`${CONFIG.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`);
-  Object.entries(params).forEach(([k, v]) => { if (v != null && v !== '') url.searchParams.set(k, v); });
-  const ctrl = new AbortController();
-  const abort = () => ctrl.abort();
-  if (signal?.aborted) abort();
-  signal?.addEventListener('abort', abort, { once: true });
-  const timer = setTimeout(abort, CONFIG.TIMEOUT_MS);
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  let res;
   try {
-    let res;
-    try { res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } }); }
-    catch (e) {
-      if (signal?.aborted) throw e;
-      if (ctrl.signal.aborted) throw new ApiError('timeout');
-      throw new ApiError(navigator.onLine ? 'cors' : 'offline');
-    }
-    let json;
-    try { json = await res.json(); } catch { throw new ApiError('json'); }
-    const msg = String(json?.message || '');
-    if (res.status === 404) throw new ApiError('notfound', msg);
-    if (res.status === 429) throw new ApiError('limit', msg);
-    if (!res.ok || (json.statusCode && json.statusCode >= 400)) throw new ApiError('http', msg || `HTTP ${res.status}`);
-    if (ttl) toCache(key, json, ttl);
-    return json;
-  } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
-}
-const T = CONFIG.CACHE_TTL;
-export const getHome = async (o = {}) => adapt.sections(await request('home', {}, { ...o, ttl: T.home }));
-export const getLatest = async (page = 1, o = {}) => adapt.listPage(await request('ongoing', { page }, { ...o, ttl: T.latest }));
-export const getList = async (page = 1, genre = '', order = '', o = {}) => adapt.listPage(await request(genre ? `genre/${encodeURIComponent(genre)}` : 'anime', genre ? { page } : {}, { ...o, ttl: T.list }));
-export const getCompleted = async (page = 1, o = {}) => adapt.listPage(await request('completed', { page }, { ...o, ttl: T.popular }));
-export const searchDonghua = async (query, page = 1, o = {}) => adapt.listPage(await request('search', { q: query }, { ...o, ttl: T.search }));
-export const getSchedule = async (o = {}) => adapt.schedule(await request('schedule', {}, { ...o, ttl: T.schedule }));
-export const getGenres = async (o = {}) => adapt.genreList(await request('genre', {}, { ...o, ttl: T.genre }));
-export async function getAnimeDetail(slug, o = {}) {
-  const d = adapt.detail(await request(`anime/${encodeURIComponent(slug)}`, {}, { ...o, ttl: T.detail }), slug);
-  if (!d) throw new ApiError('notfound'); return d;
-}
-export async function getEpisode(slug, o = {}) {
-  const d = adapt.episode(await request(`episode/${encodeURIComponent(slug)}`, {}, { ...o, ttl: T.episode }), slug);
-  if (!d) throw new ApiError('episode'); return d;
-}
-export async function getEmbed(slug, server = '', o = {}) {
-  if (!server) throw new ApiError('stream', 'Tidak ada server streaming tersedia untuk episode ini.');
-  if (server === '__default__') {
-    const ep = adapt.episode(await request(`episode/${encodeURIComponent(slug)}`, {}, o), slug);
-    const direct = ep?.defaultStreamingUrl || '';
-    if (/^https?:\/\//i.test(direct)) return direct;
-    throw new ApiError('stream');
+    res = await fetch(`${API_BASE}/${path}?${new URLSearchParams(params)}`,
+      { signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    throw new ApiError(timeout.aborted ? 'timeout' : 'http');
   }
-  const url = adapt.embedUrl(await request(`server/${encodeURIComponent(server)}`, {}, o));
-  if (!url) throw new ApiError('stream'); return url;
+  const json = await res.json().catch(() => { throw new ApiError('json'); });
+  if (!res.ok || !json.success) throw new ApiError('http', json.message);
+  return json.data;
 }
+
+// Hasil pencarian mencampur beberapa provider; hanya AnimeAV1 yang punya halaman detail di sini.
+const items = (xs = []) => xs.filter((x) => x.url?.startsWith(SOURCE)).map((x) => ({
+  slug: x.url.slice(SOURCE.length), title: x.title, poster: x.image || '', type: x.type || '',
+  episode: '', status: '', rating: '', synopsis: '', seriesSlug: '', rank: '',
+}));
+
+async function catalog(page, genre, signal) {
+  const data = await request('catalog', { page, ...(genre && { genre }) }, signal);
+  return { items: items(data.results), hasNext: Boolean(data.hasMore) };
+}
+
+export const getLatest = (page = 1, o = {}) => catalog(page, '', o.signal);
+export const getList = (page = 1, genre = '', order = '', o = {}) => catalog(page, genre, o.signal);
+export const getHome = async (o = {}) => [{ key: 'latest', items: (await catalog(1, '', o.signal)).items }];
+export const searchDonghua = async (q, page = 1, o = {}) => ({
+  items: items((await request('search', { q }, o.signal)).results), hasNext: false,
+});
+export const getGenres = async () => GENRES.map(([slug, name]) => ({ slug, name }));
+
+export async function getAnimeDetail(slug, o = {}) {
+  const d = await request('info', { url: SOURCE + slug }, o.signal);
+  return {
+    slug, title: d.title, poster: d.image || '', type: d.type || '', status: d.endDate ? 'Tamat' : '',
+    rating: d.score ? String(d.score) : '', synopsis: (d.description || '').trim(),
+    genres: (d.genres || []).map((g) => ({ name: g.name, slug: g.slug })),
+    episodes: (d.episodes || []).map((e) => ({
+      slug: `${slug}-episode-${e.number}`, number: e.number, label: `Episode ${e.number}`, date: '',
+    })),
+    info: [['Japanese', d.titleJapanese], ['Mulai', d.startDate], ['Selesai', d.endDate]].filter(([, v]) => v),
+  };
+}
+
+const unavailable = (type) => async () => { throw new ApiError(type); };
+export const getCompleted = unavailable('nosource');
+export const getSchedule = unavailable('nosource');
+export const getEpisode = unavailable('noplayer');
+export const getEmbed = unavailable('noplayer');
+
 export function getImage(url) {
   if (!url) return '';
-  try { const u = new URL(url, CONFIG.BASE_URL); return /^https?:$/.test(u.protocol) ? u.href : ''; }
+  try { const u = new URL(url, location.href); return /^https?:$/.test(u.protocol) ? u.href : ''; }
   catch { return ''; }
 }
