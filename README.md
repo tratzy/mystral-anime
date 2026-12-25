@@ -6,7 +6,7 @@ Web katalog dan pemutar donghua: HTML, CSS, dan JavaScript murni (ES modules). T
 
 Jalankan lewat server statis. Membuka `index.html` langsung (`file://`) tidak bisa karena ES modules. Contoh: ekstensi **Live Server** di VS Code, atau `npx serve .`.
 
-Katalog butuh anime1v-api yang berjalan. Atur alamatnya di `API_BASE` pada `js/api.js`. Pemutar dan jadwal belum tersambung.
+Katalog butuh anime1v-api yang berjalan. Di Railway, `Caddyfile` meneruskan permintaan katalog ke service `anime1v-api` lewat jaringan privat; isi variabel `ANIME_API_KEY` di service situs dengan `${{anime1v-api.API_KEYS}}`. Atur alamatnya di `API_BASE` pada `js/api.js`. Pemutar dan jadwal belum tersambung.
 
 ## Batasan player
 

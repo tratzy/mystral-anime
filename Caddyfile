@@ -1,0 +1,36 @@
+# Dipakai Railway (Railpack) untuk menyajikan situs dan meneruskan katalog ke anime1v-api.
+{
+	admin off
+	persist_config off
+	auto_https off
+}
+
+:{$PORT:80} {
+	root * .
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Hanya tiga endpoint katalog yang diteruskan. API key tidak pernah sampai ke browser.
+	@katalog {
+		method GET HEAD
+		path /api/v1/anime/catalog /api/v1/anime/search /api/v1/anime/info
+	}
+	handle @katalog {
+		reverse_proxy {$ANIME_API_HOST:anime1v-api.railway.internal:3000} {
+			header_up X-API-Key "{$ANIME_API_KEY}"
+		}
+	}
+	handle /api/* {
+		respond 404
+	}
+	handle {
+		@tersembunyi path /.* /Caddyfile
+		respond @tersembunyi 404
+		encode gzip zstd
+		try_files {path} /index.html
+		file_server
+	}
+}
