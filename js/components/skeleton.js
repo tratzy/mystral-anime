@@ -7,7 +7,11 @@ export const skeletonRow = () => `<div class="rail">${skeletonCards(7)}</div>`;
 
 const MESSAGES = {
   offline: ['Koneksi internet terputus', 'Periksa jaringan Anda lalu coba lagi.'],
-  nosource: ['Belum ada sumber data', 'Katalog belum terhubung ke sumber data apa pun.'],
+  nosource: ['Belum tersedia', 'Sumber katalog tidak menyediakan data ini.'],
+  noplayer: ['Pemutar belum tersedia', 'Baru katalog yang tersambung; video belum bisa diputar.'],
+  timeout: ['API terlalu lama merespons', 'Server tidak menjawab tepat waktu.'],
+  http: ['Server API bermasalah', 'Katalog tidak bisa diambil.'],
+  json: ['Response tidak valid', 'API tidak mengirim JSON yang bisa dibaca.'],
   stream: ['Server streaming gagal', 'Video tidak bisa diputar. Coba server lain atau muat ulang.'],
   unknown: ['Terjadi kesalahan', 'Halaman ini gagal ditampilkan.'],
 };
@@ -28,5 +32,5 @@ export function errorState(err, retry) {
   const type = err?.name === 'ApiError' ? err.type : 'unknown';
   const [title, body] = MESSAGES[type] || MESSAGES.unknown;
   const extra = err?.detail ? ` (${String(err.detail).slice(0, 140)})` : '';
-  return stateBox(title, body + extra, retry && type !== 'nosource' && { label: 'Coba lagi', run: retry });
+  return stateBox(title, body + extra, retry && type !== 'nosource' && type !== 'noplayer' && { label: 'Coba lagi', run: retry });
 }

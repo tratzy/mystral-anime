@@ -1,12 +1,12 @@
 # Mystral Anime
 
-Web katalog dan pemutar donghua: HTML, CSS, dan JavaScript murni (ES modules). Tanpa backend, framework, build step, atau database. Sumber data belum dipasang: halaman katalog menampilkan keadaan kosong.
+Web katalog dan pemutar donghua: HTML, CSS, dan JavaScript murni (ES modules). Tanpa backend, framework, build step, atau database. Katalog diambil dari [anime1v-api](https://github.com/FxxMorgan/anime1v-api) (provider AnimeAV1, sinopsis berbahasa Spanyol).
 
 ## Mulai
 
 Jalankan lewat server statis. Membuka `index.html` langsung (`file://`) tidak bisa karena ES modules. Contoh: ekstensi **Live Server** di VS Code, atau `npx serve .`.
 
-Untuk menampilkan data, isi fungsi di `js/api.js`.
+Katalog butuh anime1v-api yang berjalan. Atur alamatnya di `API_BASE` pada `js/api.js`. Pemutar dan jadwal belum tersambung.
 
 ## Batasan player
 

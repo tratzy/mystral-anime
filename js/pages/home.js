@@ -57,7 +57,7 @@ export default async function home(root, { signal }) {
 
   put('trending', 'Trending Donghua', trending);
   put('completed', 'Donghua Tamat', completed, '#/explore?tab=completed');
-  put('latest', 'Episode Terbaru', latest, '#/explore?tab=latest');
+  put('latest', 'Anime Terbaru', latest, '#/explore?tab=latest');
   put('recommended', 'Rekomendasi Untukmu', recommended);
   put('recent', 'Baru Ditambahkan', recent);
 

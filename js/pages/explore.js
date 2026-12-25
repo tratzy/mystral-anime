@@ -5,7 +5,7 @@ import { pagedGrid } from '../components/paged-grid.js';
 import { errorState, stateBox } from '../components/skeleton.js';
 import { navigate } from '../router.js';
 
-const TABS = [['all', 'Katalog'], ['latest', 'Terbaru'], ['completed', 'Tamat'], ['genres', 'Genre']];
+const TABS = [['all', 'Katalog'], ['latest', 'Terbaru'], ['genres', 'Genre']];
 
 export default async function explore(root, { query, signal }) {
   const tab = TABS.some(([id]) => id === query.get('tab')) ? query.get('tab') : 'all';
